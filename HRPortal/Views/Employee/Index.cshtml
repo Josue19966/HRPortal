@@ -1,0 +1,172 @@
+﻿@model EmployeeFilterViewModel
+@{
+    ViewData["Title"] = "Consulta de Empleados";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Consulta de Empleados</h4>
+    <span class="badge bg-secondary fs-6">@Model.Employees.Count resultado(s)</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold">Filtros de búsqueda</div>
+    <div class="card-body">
+        <form method="get" asp-action="Index" asp-controller="Employee">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Nombre</label>
+                    <input type="text" name="Name" value="@Model.Name"
+                           class="form-control" placeholder="Búsqueda parcial..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Departamento</label>
+                    <select name="DepartmentId" class="form-select">
+                        <option value="">-- Todos --</option>
+                        @foreach (var dept in Model.Departments)
+                        {
+                            <option value="@dept.DepartmentId"
+                                    selected="@(Model.DepartmentId == dept.DepartmentId ? "selected" : null)">
+                                @dept.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Job Title</label>
+                    <select name="JobTitle" class="form-select">
+                        <option value="">-- Todos --</option>
+                        @foreach (var jt in Model.JobTitles)
+                        {
+                            <option value="@jt"
+                                    selected="@(Model.JobTitle == jt ? "selected" : null)">
+                                @jt
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Turno</label>
+                    <select name="ShiftId" class="form-select">
+                        <option value="">-- Todos --</option>
+                        @foreach (var shift in Model.Shifts)
+                        {
+                            <option value="@shift.ShiftId"
+                                    selected="@(Model.ShiftId == shift.ShiftId ? "selected" : null)">
+                                @shift.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="OnlyActive" value="true" id="chkActive"
+                        @(Model.OnlyActive ? "checked" : "") />
+                        <label class="form-check-label fw-semibold" for="chkActive">
+                            Solo empleados activos
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Ordenar por</label>
+                    <select name="SortBy" class="form-select">
+                        <option value="name"
+                                selected="@(Model.SortBy == "name" ? "selected" : null)">Nombre</option>
+                        <option value="department"
+                                selected="@(Model.SortBy == "department" ? "selected" : null)">Departamento</option>
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                    <a href="@Url.Action("Index", "Employee")" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Employees.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nombre completo</th>
+                            <th>Job Title</th>
+                            <th>Departamento</th>
+                            <th>Turno</th>
+                            <th>Contratación</th>
+                            <th>Antigüedad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int row = 1;
+                        }
+                        @foreach (var emp in Model.Employees)
+                        {
+                            <tr>
+                                <td class="text-muted small">@row</td>
+                                <td>@emp.FullName</td>
+                                <td>@emp.JobTitle</td>
+                                <td>@emp.Department</td>
+                                <td>@emp.Shift</td>
+                                <td>@emp.HireDate.ToString("dd/MM/yyyy")</td>
+                                <td class="small text-muted">@emp.Seniority</td>
+                                <td>
+                                    @if (emp.IsActive)
+                                    {
+                                        <span class="badge badge-active">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-inactive">Inactivo</span>
+                                    }
+                                </td>
+                            </tr>
+                            row++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">No se encontraron empleados con los filtros aplicados.</div>
+}
+
+@if (Model.EmployeeCountByDepartment.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Empleados activos por departamento</div>
+        <div class="card-body">
+            <div class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (var item in Model.EmployeeCountByDepartment)
+                {
+                    <div class="col">
+                        <div class="card card-stats h-100">
+                            <div class="card-body py-2 px-3">
+                                <div class="text-muted small">@item.Key</div>
+                                <div class="fs-4 fw-bold text-primary">@item.Value</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
